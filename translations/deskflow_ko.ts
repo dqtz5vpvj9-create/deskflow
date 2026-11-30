@@ -301,6 +301,14 @@ p, li { white-space: pre-wrap; }
         <translation type="unfinished">X11 포커스 약화</translation>
     </message>
     <message>
+        <source>Map common macOS Command shortcuts (C/V/X/A/Z/S/F/T/W/N/O/P/L/K/Q, zoom, Cmd+Click) to Windows Ctrl/Alt equivalents on this client while keeping Ctrl+C and native Win shortcuts (Start menu, Win+E/D/R/Shift+S) intact.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use Mac shortcuts (Cmd to Ctrl)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Aliases</source>
         <translation type="unfinished">별칭</translation>
     </message>

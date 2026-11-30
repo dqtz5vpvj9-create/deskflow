@@ -58,6 +58,9 @@ ComputerSettingsDialog::ComputerSettingsDialog(QWidget *parent, Computer *comput
   ui->sbSwitchCornerSize->setValue(m_computer->switchCornerSize());
 
   ui->chkWeakX11Focus->setChecked(Settings::value(Settings::Computer::WeakX11Focus.arg(m_computer->name())).toBool());
+  ui->chkSmartMacShortcuts->setChecked(
+      Settings::value(Settings::Computer::SmartMacShortcuts.arg(m_computer->name())).toBool()
+  );
 
   ui->chkFixCapsLock->setChecked(m_computer->fix(CapsLock));
   ui->chkFixNumLock->setChecked(m_computer->fix(NumLock));
@@ -123,6 +126,9 @@ void ComputerSettingsDialog::accept()
   m_computer->setFix(XTest, ui->chkFixXTest->isChecked());
 
   Settings::setValue(Settings::Computer::WeakX11Focus.arg(m_computer->name()), ui->chkWeakX11Focus->isChecked());
+  Settings::setValue(
+      Settings::Computer::SmartMacShortcuts.arg(m_computer->name()), ui->chkSmartMacShortcuts->isChecked()
+  );
 
   QDialog::accept();
 }

@@ -301,6 +301,14 @@ p, li { white-space: pre-wrap; }
         <translation type="unfinished">弱化 X11 焦点</translation>
     </message>
     <message>
+        <source>Map common macOS Command shortcuts (C/V/X/A/Z/S/F/T/W/N/O/P/L/K/Q, zoom, Cmd+Click) to Windows Ctrl/Alt equivalents on this client while keeping Ctrl+C and native Win shortcuts (Start menu, Win+E/D/R/Shift+S) intact.</source>
+        <translation>在此客户端上将常用 macOS Command 快捷键（C/V/X/A/Z/S/F/T/W/N/O/P/L/K/Q、缩放、Cmd+点击）智能映射为 Windows 的 Ctrl/Alt 组合键，同时保留 Ctrl+C 及原生 Win 快捷键（开始菜单、Win+E/D/R/Shift+S）。</translation>
+    </message>
+    <message>
+        <source>Use Mac shortcuts (Cmd to Ctrl)</source>
+        <translation>使用 Mac 快捷键（Cmd 智能映射 Ctrl）</translation>
+    </message>
+    <message>
         <source>Aliases</source>
         <translation type="unfinished">别名</translation>
     </message>

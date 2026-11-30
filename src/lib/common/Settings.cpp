@@ -528,7 +528,7 @@ void Settings::removeUnknownComputers(const QStringList &knownComputers)
 QVariant Settings::computerDefaults(const QString &key)
 {
   if (key.contains(QStringLiteral("halfDuplex")) || key.contains("xtestIsXineramaUnaware") || key.contains("X11") ||
-      key.contains("Left") || key.contains("Right"))
+      key.contains("Left") || key.contains("Right") || key == QStringLiteral("smartMacShortcuts"))
     return false;
   if (key.endsWith("switchCornerSize"))
     return 0;

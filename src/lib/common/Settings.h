@@ -143,6 +143,7 @@ public:
     inline static const auto SwitchCornerBottomLeft = QStringLiteral("computer_%1/switchCornerBottomLeft");
     inline static const auto SwitchCornerBottomRight = QStringLiteral("computer_%1/switchCornerBottomRight");
     inline static const auto WeakX11Focus = QStringLiteral("computer_%1/weakX11Focus");
+    inline static const auto SmartMacShortcuts = QStringLiteral("computer_%1/smartMacShortcuts");
     inline static const auto XtestIsXineramaUnaware = QStringLiteral("computer_%1/xtestIsXineramaUnaware");
   };
 

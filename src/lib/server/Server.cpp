@@ -36,6 +36,36 @@
 
 using namespace deskflow::server;
 
+namespace {
+
+class ClientProxyShortcutSink final : public MacShortcutTranslator::Sink
+{
+public:
+  explicit ClientProxyShortcutSink(BaseClientProxy *client) : m_client(client)
+  {
+  }
+
+  void keyDown(KeyID id, KeyModifierMask mask, KeyButton button, const std::string &lang) override
+  {
+    m_client->keyDown(id, mask, button, lang);
+  }
+
+  void keyRepeat(KeyID id, KeyModifierMask mask, int32_t count, KeyButton button, const std::string &lang) override
+  {
+    m_client->keyRepeat(id, mask, count, button, lang);
+  }
+
+  void keyUp(KeyID id, KeyModifierMask mask, KeyButton button) override
+  {
+    m_client->keyUp(id, mask, button);
+  }
+
+private:
+  BaseClientProxy *m_client = nullptr;
+};
+
+} // namespace
+
 //
 // Server
 //
@@ -214,6 +244,7 @@ bool Server::setConfig(const ServerConfig &config)
   closeClients(config);
 
   // cut over
+  m_macShortcutTranslator.reset();
   processOptions();
 
   // add ScrollLock as a hotkey to lock to the computer.  this was a
@@ -484,6 +515,7 @@ void Server::switchComputer(BaseClientProxy *dst, int32_t x, int32_t y, bool for
 #endif
 
     // cut over
+    m_macShortcutTranslator.reset();
     m_active = dst;
 
     // increment enter sequence number
@@ -1131,6 +1163,21 @@ void Server::processOptions()
   m_protocol = Settings::networkProtocol();
 }
 
+bool Server::isSmartMacShortcutsEnabled(const BaseClientProxy *client) const
+{
+  if (client == nullptr || client == m_primaryClient || m_config == nullptr) {
+    return false;
+  }
+
+  const Config::ScreenOptions *options = m_config->getOptions(getName(client));
+  if (options == nullptr) {
+    return false;
+  }
+
+  const auto it = options->find(kOptionSmartMacShortcuts);
+  return it != options->end() && it->second != 0;
+}
+
 void Server::handleShapeChanged(BaseClientProxy *client)
 {
   if (!m_clientSet.contains(client)) {
@@ -1288,6 +1335,10 @@ void Server::handleSwitchWaitTimeout()
 
 void Server::handleClientDisconnected(BaseClientProxy *client)
 {
+  if (client == m_active) {
+    m_macShortcutTranslator.reset();
+  }
+
   // client has disconnected.  it might be an old client or an
   // active client.  we don't care so just handle it both ways.
   removeActiveClient(client);
@@ -1539,7 +1590,12 @@ void Server::onKeyDown(KeyID id, KeyModifierMask mask, KeyButton button, const s
 
   // relay
   if (!m_keyboardBroadcasting && IKeyState::KeyInfo::isDefault(computers)) {
-    m_active->keyDown(id, mask, button, lang);
+    if (isSmartMacShortcutsEnabled(m_active)) {
+      ClientProxyShortcutSink sink(m_active);
+      m_macShortcutTranslator.onKeyDown(id, mask, button, lang, sink);
+    } else {
+      m_active->keyDown(id, mask, button, lang);
+    }
   } else {
     if (!computers && m_keyboardBroadcasting) {
       computers = m_keyboardBroadcastingComputers.c_str();
@@ -1562,7 +1618,12 @@ void Server::onKeyUp(KeyID id, KeyModifierMask mask, KeyButton button, const cha
 
   // relay
   if (!m_keyboardBroadcasting && IKeyState::KeyInfo::isDefault(computers)) {
-    m_active->keyUp(id, mask, button);
+    if (isSmartMacShortcutsEnabled(m_active)) {
+      ClientProxyShortcutSink sink(m_active);
+      m_macShortcutTranslator.onKeyUp(id, mask, button, sink);
+    } else {
+      m_active->keyUp(id, mask, button);
+    }
   } else {
     if (!computers && m_keyboardBroadcasting) {
       computers = m_keyboardBroadcastingComputers.c_str();
@@ -1587,13 +1648,23 @@ void Server::onKeyRepeat(KeyID id, KeyModifierMask mask, int32_t count, KeyButto
   assert(m_active != nullptr);
 
   // relay
-  m_active->keyRepeat(id, mask, count, button, lang);
+  if (isSmartMacShortcutsEnabled(m_active)) {
+    ClientProxyShortcutSink sink(m_active);
+    m_macShortcutTranslator.onKeyRepeat(id, mask, count, button, lang, sink);
+  } else {
+    m_active->keyRepeat(id, mask, count, button, lang);
+  }
 }
 
 void Server::onMouseDown(ButtonID id)
 {
   LOG_VERBOSE("onMouseDown id=%d", id);
   assert(m_active != nullptr);
+
+  if (isSmartMacShortcutsEnabled(m_active) && m_macShortcutTranslator.hasHeldSuper()) {
+    ClientProxyShortcutSink sink(m_active);
+    m_macShortcutTranslator.onPointerAction(sink);
+  }
 
   // relay
   m_active->mouseDown(id);
@@ -1881,6 +1952,11 @@ void Server::onMouseWheel(int32_t xDelta, int32_t yDelta)
 {
   LOG_VERBOSE("onMouseWheel %+d,%+d", xDelta, yDelta);
   assert(m_active != nullptr);
+
+  if (isSmartMacShortcutsEnabled(m_active) && m_macShortcutTranslator.hasHeldSuper()) {
+    ClientProxyShortcutSink sink(m_active);
+    m_macShortcutTranslator.onPointerAction(sink);
+  }
 
   // relay
   m_active->mouseWheel(xDelta, yDelta);

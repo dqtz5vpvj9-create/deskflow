@@ -616,6 +616,16 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QCheckBox" name="chkSmartMacShortcuts">
+            <property name="toolTip">
+             <string>Map common macOS Command shortcuts (C/V/X/A/Z/S/F/T/W/N/O/P/L/K/Q, zoom, Cmd+Click) to Windows Ctrl/Alt equivalents on this client while keeping Ctrl+C and native Win shortcuts (Start menu, Win+E/D/R/Shift+S) intact.</string>
+            </property>
+            <property name="text">
+             <string>Use Mac shortcuts (Cmd to Ctrl)</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>

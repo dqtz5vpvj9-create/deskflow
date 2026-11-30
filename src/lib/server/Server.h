@@ -16,6 +16,7 @@
 #include "deskflow/KeyTypes.h"
 #include "deskflow/MouseTypes.h"
 #include "server/Config.h"
+#include "server/MacShortcutTranslator.h"
 
 #include <climits>
 #include <map>
@@ -303,6 +304,9 @@ private:
   // process options from configuration
   void processOptions();
 
+  // returns true iff smart Mac shortcut translation is enabled for \p client
+  bool isSmartMacShortcutsEnabled(const BaseClientProxy *client) const;
+
   // event handlers
   void handleShapeChanged(BaseClientProxy *client);
   void handleClipboardGrabbed(const Event &event, BaseClientProxy *client);
@@ -468,4 +472,5 @@ private:
   bool m_defaultLockToComputerState = false;
   bool m_disableLockToComputer = false;
   bool m_enableClipboard = true;
+  deskflow::server::MacShortcutTranslator m_macShortcutTranslator;
 };
